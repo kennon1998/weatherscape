@@ -42,19 +42,13 @@ def test_seed_counts():
         (lambda d: d["rooms"][0]["choices"].append(dict(d["rooms"][0]["choices"][0])), "duplicate"),
         (lambda d: d["rooms"][1]["weather_rules"][0]["override"].update(nope={}), "unknown choice nope"),
         (lambda d: d["rooms"][1]["weather_rules"][0]["when"].append("hail"), "unknown weather hail"),
+        (lambda d: d["endings"].pop("troll"), "unknown ending troll"),
     ],
 )
 def test_broken_seed_is_rejected(mutate, error):
     data = json.loads(SEED.read_text(encoding="utf-8"))
     mutate(data)
     with pytest.raises(ValueError, match=error):
-        Content.model_validate(data)
-
-
-def test_unknown_ending_is_rejected():
-    data = json.loads(SEED.read_text(encoding="utf-8"))
-    data["endings"].pop("troll")
-    with pytest.raises(ValueError, match="unknown ending troll"):
         Content.model_validate(data)
 
 
@@ -76,6 +70,16 @@ def test_weather_has_reachable_ending(weather, tremor):
 @pytest.mark.parametrize("weather, tremor", CASES)
 def test_fastest_win_takes_four_choices(weather, tremor):
     assert min(explore(weather, tremor)[1].values()) >= 4
+
+
+@pytest.mark.parametrize("weather, tremor", CASES)
+def test_every_resolved_choice_is_playable(weather, tremor):
+    # Catches rules the static check in content.py can't: a to-only patch, or a patch on a choice
+    # that is only added in another weather (resolve() would raise KeyError).
+    for room in CONTENT.rooms.values():
+        for c in resolve(room, weather, tremor).choices:
+            assert c.outcome != "move" or c.to in CONTENT.rooms, f"room {room.id} {c.id}"
+            assert c.outcome != "win" or c.ending in CONTENT.endings, f"room {room.id} {c.id}"
 
 
 @pytest.mark.parametrize("weather, tremor", CASES)
