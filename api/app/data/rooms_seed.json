@@ -1,0 +1,1921 @@
+{
+  "version": 2,
+  "start_room": 1,
+  "weather_states": [
+    "clear",
+    "cloudy",
+    "rain",
+    "snow",
+    "thunderstorm",
+    "wind",
+    "fog",
+    "extreme_heat",
+    "tremor"
+  ],
+  "outcomes": [
+    "move",
+    "death",
+    "win",
+    "restart",
+    "blocked",
+    "nothing"
+  ],
+  "regions": {
+    "hub": "The Entrance",
+    "waterlands": "The Drowned Wing",
+    "keep": "The Keep",
+    "gallery": "The Gallery",
+    "wilds": "The Wilds",
+    "underworks": "The Underworks",
+    "finale": "The Way Out"
+  },
+  "endings": {
+    "shrek": "Enlightened (Shrek)",
+    "revenant": "Moral Victory (The Revenant)",
+    "troll": "The Troll's Wish",
+    "gods": "Favor of the Gods",
+    "throne": "New Master of the Dungeon",
+    "weather_machine": "Weather Controller",
+    "true_exit": "The Way Out"
+  },
+  "rooms": [
+    {
+      "id": 1,
+      "name": "Starting Room",
+      "region": "hub",
+      "description": "You are in an empty room. You see a note on the floor and decide to read it. \"Welcome to WeatherScape! I am the master of this dungeon and you are trespassing. Well, since you're here, might as well have some fun with it. Try to find your way out if you dare. Oh, and do watch out for the terrible weather conditions. They may be similar to the ones you're experiencing right now in {location}... Good luck. You'll need it.\"",
+      "choices": [
+        {
+          "id": "left",
+          "text": "There is a sign that says \"Exit\" on a door to your left (faint scent of fish)",
+          "outcome": "move",
+          "to": 2
+        },
+        {
+          "id": "straight",
+          "text": "There is a sign that says \"Exit\" on a door straight ahead (faint scent of trouble)",
+          "outcome": "move",
+          "to": 3
+        },
+        {
+          "id": "right",
+          "text": "There is a sign that says \"Exit\" on a door to your right (faint scent of pneumonia)",
+          "outcome": "move",
+          "to": 4
+        }
+      ],
+      "weather_rules": []
+    },
+    {
+      "id": 2,
+      "name": "Lake",
+      "region": "waterlands",
+      "description": "You come across a lake. The water is too dangerous to swim across.",
+      "choices": [
+        {
+          "id": "boat",
+          "text": "To your left you see a patchy boat that might be able to make it across",
+          "outcome": "move",
+          "to": 16
+        },
+        {
+          "id": "well",
+          "text": "To your right you see a well along the shore of the lake",
+          "outcome": "move",
+          "to": 11
+        }
+      ],
+      "weather_rules": [
+        {
+          "when": [
+            "rain",
+            "thunderstorm"
+          ],
+          "append": "The rain has flooded the shore and the water is churning.",
+          "override": {
+            "boat": {
+              "outcome": "death",
+              "message": "The patchy boat fills with rainwater halfway across and sinks. So do you."
+            }
+          }
+        },
+        {
+          "when": [
+            "snow"
+          ],
+          "append": "The freezing temperatures have frozen the lake solid.",
+          "add": [
+            {
+              "id": "ice",
+              "text": "Walk across the frozen lake",
+              "outcome": "move",
+              "to": 20
+            }
+          ]
+        },
+        {
+          "when": [
+            "fog"
+          ],
+          "append": "Through the fog you can make out the slow sweep of a lighthouse beam.",
+          "add": [
+            {
+              "id": "beam",
+              "text": "Walk toward the lighthouse beam",
+              "outcome": "move",
+              "to": 21
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Armory",
+      "region": "keep",
+      "description": "You enter a room that's filled with weapons. You see crossbows, swords, spears, and other sorts of weaponry. There are three doors out.",
+      "choices": [
+        {
+          "id": "left",
+          "text": "The door to your left is guarded by a suit of armour",
+          "outcome": "move",
+          "to": 7
+        },
+        {
+          "id": "straight",
+          "text": "The door straight ahead is guarded by a flying cheeto bat",
+          "outcome": "move",
+          "to": 23
+        },
+        {
+          "id": "right",
+          "text": "The door to your right has a giant walrus sleeping in front of it",
+          "outcome": "move",
+          "to": 9
+        }
+      ],
+      "weather_rules": [
+        {
+          "when": [
+            "thunderstorm"
+          ],
+          "override": {
+            "left": {
+              "outcome": "death",
+              "message": "A lightning strike hits a lance on the wall. It falls and electrocutes you."
+            }
+          }
+        },
+        {
+          "when": [
+            "wind"
+          ],
+          "override": {
+            "right": {
+              "outcome": "death",
+              "message": "A gust of wind knocks a sword down from above the door. It does not miss."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Hallway",
+      "region": "gallery",
+      "description": "You enter a hallway. There are no lights anywhere and the walls are covered in paintings of the same figure: an old man with a long white beard and no hair. In one he is on a horse, in another he sits on a throne, in another he is building some sort of house. The floor is worn, as if a lot of people pass through here.",
+      "choices": [
+        {
+          "id": "door1",
+          "text": "The first door has the sound of Smash Mouth coming from inside",
+          "outcome": "move",
+          "to": 33
+        },
+        {
+          "id": "door2",
+          "text": "The second door is extremely quiet",
+          "outcome": "move",
+          "to": 30
+        },
+        {
+          "id": "door3",
+          "text": "The third door is the darkest of them all",
+          "outcome": "move",
+          "to": 15
+        }
+      ],
+      "weather_rules": []
+    },
+    {
+      "id": 5,
+      "name": "Cavern",
+      "region": "wilds",
+      "description": "You see a small rock outcropping with the entrance to a small cavern.",
+      "choices": [
+        {
+          "id": "creeper",
+          "text": "To your left you see a creeper",
+          "outcome": "death",
+          "message": "It hisses. It explodes. You should have known."
+        },
+        {
+          "id": "crevice",
+          "text": "Straight ahead a gleam of light comes from a small crevice with crumbly rocks",
+          "outcome": "move",
+          "to": 13
+        },
+        {
+          "id": "mine",
+          "text": "To your right you see an abandoned strip mine (strip mining is considered cheating in Minecraft)",
+          "outcome": "move",
+          "to": 40
+        }
+      ],
+      "weather_rules": [
+        {
+          "when": [
+            "rain"
+          ],
+          "append": "The rain has flooded the cavern up to its mouth.",
+          "disable": [
+            "crevice"
+          ]
+        },
+        {
+          "when": [
+            "thunderstorm"
+          ],
+          "append": "Lightning cracks outside. You are glad to be under rock for a moment."
+        },
+        {
+          "when": [
+            "tremor"
+          ],
+          "append": "The ground starts to tremble.",
+          "override": {
+            "mine": {
+              "outcome": "death",
+              "message": "The strip mine collapses around you."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Forest",
+      "region": "wilds",
+      "description": "You find yourself in a large forest of aspen trees. It is far too dense to see any exit. Which way do you wander?",
+      "choices": [
+        {
+          "id": "rocks",
+          "text": "Toward a rocky outcropping",
+          "outcome": "move",
+          "to": 5
+        },
+        {
+          "id": "scarecrows",
+          "text": "Toward a field of scarecrows",
+          "outcome": "move",
+          "to": 34
+        },
+        {
+          "id": "lake",
+          "text": "Toward the sound of water",
+          "outcome": "move",
+          "to": 2
+        }
+      ],
+      "weather_rules": [
+        {
+          "when": [
+            "fog"
+          ],
+          "append": "The fog is getting too heavy to see anything.",
+          "override": {
+            "rocks": {
+              "outcome": "death",
+              "message": "You wander in circles in the fog until you collapse."
+            },
+            "lake": {
+              "outcome": "death",
+              "message": "You walk straight into the lake in the fog."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Sacrificial Chamber",
+      "region": "keep",
+      "description": "You enter a dimly lit chamber. A few figures in robes stand further in, mumbling around an altar. They are cultists. A tapestry hangs on the wall beside you and a door leads off to the right.",
+      "choices": [
+        {
+          "id": "sneak",
+          "text": "Sneak out the door on the right",
+          "outcome": "move",
+          "to": 6
+        },
+        {
+          "id": "altar",
+          "text": "Get a closer look at the altar",
+          "outcome": "death",
+          "message": "One cultist in an ornate mask turns and says, in a familiar voice, \"Oh no. You weren't supposed to see this. Oh well, this is more useful anyway. Get them!\" You are sacrificed to the Master of Dungeons."
+        },
+        {
+          "id": "tapestry",
+          "text": "Slip behind the tapestry",
+          "outcome": "move",
+          "to": 24
+        }
+      ],
+      "weather_rules": []
+    },
+    {
+      "id": 8,
+      "name": "Bridge Over Pit",
+      "region": "keep",
+      "description": "You come to a rickety old rope bridge across a large pit with stalagmites at the bottom. The glow of a forge flickers on the far side.",
+      "choices": [
+        {
+          "id": "cross",
+          "text": "Try to cross the bridge",
+          "outcome": "move",
+          "to": 28
+        },
+        {
+          "id": "wait",
+          "text": "Wait a moment before deciding",
+          "outcome": "nothing",
+          "message": "Nothing happens. The bridge creaks."
+        },
+        {
+          "id": "back",
+          "text": "Head back to the fountain",
+          "outcome": "move",
+          "to": 9
+        }
+      ],
+      "weather_rules": [
+        {
+          "when": [
+            "wind"
+          ],
+          "override": {
+            "cross": {
+              "outcome": "death",
+              "message": "The wind sways the bridge off course and the ropes snap. The stalagmites are sharp."
+            }
+          }
+        },
+        {
+          "when": [
+            "thunderstorm"
+          ],
+          "override": {
+            "cross": {
+              "outcome": "blocked",
+              "message": "Lightning hits the bridge and it collapses into the pit. You'll have to turn back."
+            }
+          }
+        },
+        {
+          "when": [
+            "clear"
+          ],
+          "override": {
+            "wait": {
+              "outcome": "win",
+              "ending": "troll",
+              "message": "A troll pops up from under the bridge and grants you a wish. You wish to win."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Fountain",
+      "region": "wilds",
+      "description": "You come upon a small area with a fountain to your right. It's extremely fanciful, with two baby angels spitting water from the top into a lower basin, which drains into the bottom basin.",
+      "choices": [
+        {
+          "id": "forest",
+          "text": "A dark, gloomy forest that looks very spooky, to your right",
+          "outcome": "move",
+          "to": 6
+        },
+        {
+          "id": "bridge",
+          "text": "A bridge that looks like it could collapse at any moment over a big abyss, to your left",
+          "outcome": "move",
+          "to": 8
+        },
+        {
+          "id": "garden",
+          "text": "A garden path lined with tall hedges",
+          "outcome": "move",
+          "to": 38
+        }
+      ],
+      "weather_rules": [
+        {
+          "when": [
+            "snow"
+          ],
+          "append": "The constant snow has frozen the fountain over."
+        },
+        {
+          "when": [
+            "extreme_heat"
+          ],
+          "append": "The drought has dried the fountain out, revealing a stairwell in the bottom basin.",
+          "add": [
+            {
+              "id": "stairs",
+              "text": "Climb down the stairwell in the dry basin",
+              "outcome": "move",
+              "to": 13
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Prison",
+      "region": "underworks",
+      "description": "You come to a small building with prison cells full of people. They are talking indistinctly, but you swear you hear someone say they hate the soap shortage.",
+      "choices": [
+        {
+          "id": "rec",
+          "text": "To your left you see the rec room. They are showing movies",
+          "outcome": "move",
+          "to": 14
+        },
+        {
+          "id": "cell",
+          "text": "To your right you see a silky jail cell room",
+          "outcome": "move",
+          "to": 7
+        },
+        {
+          "id": "stairs",
+          "text": "Take the maintenance stairs down",
+          "outcome": "move",
+          "to": 41
+        }
+      ],
+      "weather_rules": [
+        {
+          "when": [
+            "thunderstorm"
+          ],
+          "append": "A crack of thunder covers the sound of a prisoner hammering through the wall. It works. You wonder why he never just walked out.",
+          "add": [
+            {
+              "id": "escape",
+              "text": "Follow the escaped prisoner",
+              "outcome": "move",
+              "to": 16
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "Well",
+      "region": "waterlands",
+      "description": "You come across a well. Inside you see a tunnel just above the water level, but a sign above the well says NO TRESPASSING. The rope on the bucket might hold your weight. To the right you can see a dark forest.",
+      "choices": [
+        {
+          "id": "well",
+          "text": "Enter the well",
+          "outcome": "move",
+          "to": 10
+        },
+        {
+          "id": "forest",
+          "text": "Head to the nearby forest",
+          "outcome": "move",
+          "to": 6
+        }
+      ],
+      "weather_rules": [
+        {
+          "when": [
+            "extreme_heat"
+          ],
+          "append": "The drought has dried the rope out.",
+          "override": {
+            "well": {
+              "outcome": "death",
+              "message": "The dry rope snaps and you fall all the way down, past the tunnel."
+            }
+          }
+        },
+        {
+          "when": [
+            "rain"
+          ],
+          "append": "The constant rain has flooded the well over the tunnel.",
+          "disable": [
+            "well"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "name": "Empty Room",
+      "region": "gallery",
+      "description": "You come upon a room. That's it. There's literally nothing in it. You ponder for a minute and hear a familiar voice from the heavens: \"Turn around.\"",
+      "choices": [
+        {
+          "id": "back",
+          "text": "Listen to the gods and head back the way you came",
+          "outcome": "move",
+          "to": 4
+        },
+        {
+          "id": "pray",
+          "text": "Ask the gods for a way out",
+          "outcome": "nothing",
+          "message": "The gods ignore you."
+        },
+        {
+          "id": "knock",
+          "text": "Knock on the walls until one sounds hollow",
+          "outcome": "move",
+          "to": 30
+        }
+      ],
+      "weather_rules": [
+        {
+          "when": [
+            "rain"
+          ],
+          "override": {
+            "pray": {
+              "outcome": "win",
+              "ending": "gods",
+              "message": "The gods are in a good mood today. They grant you a way out. You win."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "name": "Stairwell",
+      "region": "underworks",
+      "description": "You come upon a stairwell. You cannot see the top. As you climb you see pictures of all the rooms you've been to, with you pondering your choices in them. This Master of the Dungeon is weird. Halfway up are two portals.",
+      "choices": [
+        {
+          "id": "portal1",
+          "text": "Choose portal 1",
+          "outcome": "move",
+          "to": 12
+        },
+        {
+          "id": "portal2",
+          "text": "Choose portal 2",
+          "outcome": "move",
+          "to": 11
+        },
+        {
+          "id": "climb",
+          "text": "Ignore the portals and keep climbing",
+          "outcome": "move",
+          "to": 31
+        }
+      ],
+      "weather_rules": []
+    },
+    {
+      "id": 14,
+      "name": "Movie Theatre",
+      "region": "gallery",
+      "description": "You enter a theatre with three screens.",
+      "choices": [
+        {
+          "id": "screen1",
+          "text": "Screen 1: Shrek",
+          "outcome": "win",
+          "message": "You become enlightened. You win.",
+          "ending": "shrek"
+        },
+        {
+          "id": "screen2",
+          "text": "Screen 2: The Notebook",
+          "outcome": "restart",
+          "message": "You cry for two hours and wake up back at the start."
+        },
+        {
+          "id": "screen3",
+          "text": "Screen 3: Bee Movie",
+          "outcome": "restart",
+          "message": "Ya like jazz? You wake up back at the start."
+        }
+      ],
+      "weather_rules": [
+        {
+          "when": [
+            "rain"
+          ],
+          "override": {
+            "screen1": {
+              "text": "Screen 1: Bridge to Terabithia",
+              "outcome": "restart",
+              "message": "Your arms get chained to the chair and you're forced to watch the whole thing. You do not win."
+            }
+          }
+        },
+        {
+          "when": [
+            "snow"
+          ],
+          "override": {
+            "screen1": {
+              "text": "Screen 1: The Revenant",
+              "outcome": "win",
+              "ending": "revenant",
+              "message": "Leo should've gotten an Oscar sooner. You gain the moral victory."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "name": "Dark Room",
+      "region": "gallery",
+      "description": "You enter a room with no lights on. You hear a chain click and see chains, whips, and other very exciting things. A man stands behind you. \"You definitely were not supposed to see that.\" It's the Master of the Dungeon. \"Well... this will be fun.\"",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Let it happen",
+          "outcome": "death",
+          "message": "You close your eyes."
+        },
+        {
+          "id": "b",
+          "text": "Let it happen",
+          "outcome": "death",
+          "message": "You close your eyes."
+        },
+        {
+          "id": "c",
+          "text": "Let it happen, with a smile",
+          "outcome": "death",
+          "message": "You close your eyes, smiling."
+        }
+      ],
+      "weather_rules": []
+    },
+    {
+      "id": 16,
+      "name": "Dock",
+      "region": "waterlands",
+      "description": "You made it across the lake in the patchy boat. A rickety boathouse leans over the water.",
+      "choices": [
+        {
+          "id": "fountain",
+          "text": "To your right you see a fountain full of sauce. DO YOU HAVE THE SAUCE?",
+          "outcome": "move",
+          "to": 9
+        },
+        {
+          "id": "prison",
+          "text": "To your left you see a prison. DO YOU HAVE SLIP RESISTANT SOAP?",
+          "outcome": "move",
+          "to": 10
+        },
+        {
+          "id": "boathouse",
+          "text": "Check out the boathouse",
+          "outcome": "move",
+          "to": 17
+        }
+      ],
+      "weather_rules": []
+    },
+    {
+      "id": 17,
+      "name": "Boathouse",
+      "region": "waterlands",
+      "description": "Old rowboats hang from the rafters. A tide chart on the wall has been annotated in red: \"DON'T.\"",
+      "choices": [
+        {
+          "id": "downstream",
+          "text": "Take a rowboat downstream (there's no paddling back)",
+          "outcome": "move",
+          "to": 18
+        },
+        {
+          "id": "lighthouse",
+          "text": "Climb the path to the lighthouse",
+          "outcome": "move",
+          "to": 21
+        },
+        {
+          "id": "back",
+          "text": "Head back to the dock",
+          "outcome": "move",
+          "to": 16
+        }
+      ],
+      "weather_rules": [
+        {
+          "when": [
+            "rain",
+            "thunderstorm"
+          ],
+          "append": "The river outside is roaring.",
+          "override": {
+            "downstream": {
+              "outcome": "death",
+              "message": "The current takes the rowboat, then the oars, then you."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "name": "Waterfall Ledge",
+      "region": "waterlands",
+      "description": "The river drops off a cliff into mist. A narrow ledge runs behind the falling water, and slick rocks lead down to the riverbed.",
+      "choices": [
+        {
+          "id": "behind",
+          "text": "Squeeze behind the waterfall",
+          "outcome": "move",
+          "to": 19
+        },
+        {
+          "id": "down",
+          "text": "Climb down the slick rocks",
+          "outcome": "move",
+          "to": 37
+        }
+      ],
+      "weather_rules": [
+        {
+          "when": [
+            "wind"
+          ],
+          "append": "Gusts whip spray across the rocks.",
+          "override": {
+            "down": {
+              "outcome": "death",
+              "message": "A gust peels you off the rocks. The riverbed is a long way down."
+            }
+          }
+        },
+        {
+          "when": [
+            "snow"
+          ],
+          "append": "The waterfall has frozen into a wall of blue ice.",
+          "add": [
+            {
+              "id": "ice",
+              "text": "Climb the frozen waterfall",
+              "outcome": "move",
+              "to": 20
+            }
+          ]
+        },
+        {
+          "when": [
+            "extreme_heat"
+          ],
+          "append": "The heat has shrunk the waterfall to a trickle. The ledge is bone dry."
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "name": "Sunken Chapel",
+      "region": "waterlands",
+      "description": "A chapel sits half underwater. Pews poke out of the flooded nave, a pipe organ looms in the loft, and a bell rope dangles from the ceiling.",
+      "choices": [
+        {
+          "id": "organ",
+          "text": "Play the organ",
+          "outcome": "nothing",
+          "message": "The only song it knows is All Star. You play it anyway. Nothing happens, but you feel better."
+        },
+        {
+          "id": "rope",
+          "text": "Climb the bell rope",
+          "outcome": "move",
+          "to": 26
+        },
+        {
+          "id": "swim",
+          "text": "Swim through the flooded nave",
+          "outcome": "move",
+          "to": 22
+        }
+      ],
+      "weather_rules": [
+        {
+          "when": [
+            "rain"
+          ],
+          "append": "Rainwater pours through the broken windows and the nave is rising.",
+          "override": {
+            "swim": {
+              "outcome": "death",
+              "message": "The nave fills faster than you can swim."
+            }
+          }
+        },
+        {
+          "when": [
+            "snow"
+          ],
+          "append": "The flooded nave has frozen over.",
+          "override": {
+            "swim": {
+              "text": "Skate across the frozen nave",
+              "outcome": "move",
+              "to": 22
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "name": "Ice Cave",
+      "region": "waterlands",
+      "description": "Everything is blue. Frozen fish stare at you from the walls. A tunnel winds deeper into the ice.",
+      "choices": [
+        {
+          "id": "tunnel",
+          "text": "Follow the frozen tunnel",
+          "outcome": "move",
+          "to": 13
+        },
+        {
+          "id": "lick",
+          "text": "Lick the ice wall",
+          "outcome": "death",
+          "message": "Your tongue sticks. You stay. Forever."
+        },
+        {
+          "id": "back",
+          "text": "Head back out onto the lake",
+          "outcome": "move",
+          "to": 2
+        }
+      ],
+      "weather_rules": []
+    },
+    {
+      "id": 21,
+      "name": "Lighthouse",
+      "region": "waterlands",
+      "description": "A spiral staircase winds up to the lamp room. A brass banister corkscrews all the way down to a cellar door.",
+      "choices": [
+        {
+          "id": "lamp",
+          "text": "Climb to the lamp room",
+          "outcome": "nothing",
+          "message": "You can see the whole coast. It is very nice. It is also not an exit."
+        },
+        {
+          "id": "banister",
+          "text": "Slide down the spiral banister (no climbing back up)",
+          "outcome": "move",
+          "to": 22
+        },
+        {
+          "id": "coast",
+          "text": "Take the coastal path to the boathouse",
+          "outcome": "move",
+          "to": 17
+        }
+      ],
+      "weather_rules": [
+        {
+          "when": [
+            "clear"
+          ],
+          "append": "On a day this clear you can see for miles.",
+          "add": [
+            {
+              "id": "spotted",
+              "text": "From the lamp room you spotted a gate in the cliffs. Head for it",
+              "outcome": "move",
+              "to": 45
+            }
+          ]
+        },
+        {
+          "when": [
+            "wind"
+          ],
+          "append": "The wind howls around the tower.",
+          "override": {
+            "lamp": {
+              "outcome": "death",
+              "message": "The wind takes you right off the lamp room gallery."
+            }
+          }
+        },
+        {
+          "when": [
+            "fog"
+          ],
+          "append": "The lamp cuts a bright path through the fog."
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "name": "Flooded Cellar",
+      "region": "waterlands",
+      "description": "Knee deep water. Barrels float past like they have somewhere to be. One barrel is stenciled DO NOT OPEN. A coal chute leads up.",
+      "choices": [
+        {
+          "id": "barrels",
+          "text": "Follow the floating barrels",
+          "outcome": "move",
+          "to": 39
+        },
+        {
+          "id": "chute",
+          "text": "Climb the coal chute",
+          "outcome": "move",
+          "to": 29
+        },
+        {
+          "id": "barrel",
+          "text": "Open the barrel marked DO NOT OPEN",
+          "outcome": "death",
+          "message": "It was bees. Why would anyone store bees in a barrel."
+        }
+      ],
+      "weather_rules": [
+        {
+          "when": [
+            "rain"
+          ],
+          "append": "The water is up to your chest and still rising.",
+          "override": {
+            "barrels": {
+              "outcome": "death",
+              "message": "The barrels make it out. You do not."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "name": "Barracks",
+      "region": "keep",
+      "description": "Rows of bunks. On every bunk, a skeleton in armor, snoring. You decide not to ask how.",
+      "choices": [
+        {
+          "id": "lockers",
+          "text": "Search the footlockers",
+          "outcome": "nothing",
+          "message": "You find socks. So many socks."
+        },
+        {
+          "id": "stairs",
+          "text": "Take the spiral stairs up",
+          "outcome": "move",
+          "to": 26
+        },
+        {
+          "id": "mess",
+          "text": "Go through the mess hall door",
+          "outcome": "move",
+          "to": 29
+        }
+      ],
+      "weather_rules": [
+        {
+          "when": [
+            "tremor"
+          ],
+          "append": "The ground shakes. The snoring stops.",
+          "override": {
+            "lockers": {
+              "outcome": "death",
+              "message": "The skeletons wake up. They are not morning people."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "name": "Secret Passage",
+      "region": "keep",
+      "description": "A dusty passage behind the tapestry. It forks, and a torch holder on the wall looks suspiciously loose.",
+      "choices": [
+        {
+          "id": "left",
+          "text": "Take the left fork",
+          "outcome": "move",
+          "to": 27
+        },
+        {
+          "id": "right",
+          "text": "Take the right fork",
+          "outcome": "move",
+          "to": 4
+        },
+        {
+          "id": "torch",
+          "text": "Lean on the torch holder (the floor tilts and you slide)",
+          "outcome": "move",
+          "to": 39
+        }
+      ],
+      "weather_rules": []
+    },
+    {
+      "id": 25,
+      "name": "Ramparts",
+      "region": "keep",
+      "description": "You're on top of the castle wall. A moat glints below, ivy covers the outer wall, and the bell tower stands at the far end.",
+      "choices": [
+        {
+          "id": "walk",
+          "text": "Walk the rampart to the bell tower",
+          "outcome": "move",
+          "to": 26
+        },
+        {
+          "id": "moat",
+          "text": "Jump into the moat",
+          "outcome": "move",
+          "to": 2
+        },
+        {
+          "id": "ivy",
+          "text": "Climb down the ivy",
+          "outcome": "move",
+          "to": 34
+        }
+      ],
+      "weather_rules": [
+        {
+          "when": [
+            "wind"
+          ],
+          "override": {
+            "walk": {
+              "outcome": "death",
+              "message": "The wind shoves you off the rampart."
+            }
+          }
+        },
+        {
+          "when": [
+            "thunderstorm"
+          ],
+          "override": {
+            "walk": {
+              "outcome": "death",
+              "message": "You are the tallest thing on the wall. Lightning noticed."
+            }
+          }
+        },
+        {
+          "when": [
+            "fog"
+          ],
+          "append": "The fog hides everything below the wall.",
+          "override": {
+            "moat": {
+              "outcome": "death",
+              "message": "That wasn't the moat. That was the rocks next to the moat."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "name": "Bell Tower",
+      "region": "keep",
+      "description": "A huge bronze bell hangs over a hole in the floor. A rope drops through the hole into darkness, and a door opens onto the ramparts.",
+      "choices": [
+        {
+          "id": "ring",
+          "text": "Ring the bell",
+          "outcome": "nothing",
+          "message": "Every bat in the dungeon now knows exactly where you are."
+        },
+        {
+          "id": "rope",
+          "text": "Climb down the bell rope",
+          "outcome": "move",
+          "to": 19
+        },
+        {
+          "id": "ramparts",
+          "text": "Step out onto the ramparts",
+          "outcome": "move",
+          "to": 25
+        }
+      ],
+      "weather_rules": [
+        {
+          "when": [
+            "thunderstorm"
+          ],
+          "append": "Thunder rattles the bell on its own.",
+          "override": {
+            "ring": {
+              "outcome": "death",
+              "message": "Lightning hits the bell the moment you touch it."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "name": "Throne Room",
+      "region": "keep",
+      "description": "The Master's throne room. The throne is empty, a crown sits on a cushion, and a small servants' door hides in the corner.",
+      "choices": [
+        {
+          "id": "sit",
+          "text": "Sit on the throne",
+          "outcome": "nothing",
+          "message": "The throne shoves you off. It doesn't do cheerful weather."
+        },
+        {
+          "id": "crown",
+          "text": "Take the crown",
+          "outcome": "death",
+          "message": "The crown was the trap. Of course the crown was the trap."
+        },
+        {
+          "id": "servants",
+          "text": "Leave through the servants' door",
+          "outcome": "move",
+          "to": 29
+        }
+      ],
+      "weather_rules": [
+        {
+          "when": [
+            "cloudy"
+          ],
+          "append": "Gray light makes the throne look extra moody.",
+          "override": {
+            "sit": {
+              "outcome": "win",
+              "ending": "throne",
+              "message": "The throne accepts a gloomy ruler. You are the new Master of the Dungeon. The old one is furious."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "name": "Forge",
+      "region": "keep",
+      "description": "Anvils, hammers, and a roaring furnace. The heat comes from a doorway marked FURNACE ROOM.",
+      "choices": [
+        {
+          "id": "bellows",
+          "text": "Pump the bellows",
+          "outcome": "nothing",
+          "message": "The fire roars. You feel very strong for no reason."
+        },
+        {
+          "id": "furnace",
+          "text": "Walk through the furnace room",
+          "outcome": "move",
+          "to": 41
+        },
+        {
+          "id": "back",
+          "text": "Go back across the bridge",
+          "outcome": "move",
+          "to": 8
+        }
+      ],
+      "weather_rules": [
+        {
+          "when": [
+            "extreme_heat"
+          ],
+          "append": "It is unbearably hot in here today.",
+          "override": {
+            "furnace": {
+              "outcome": "death",
+              "message": "The furnace room on a day like this is not survivable."
+            }
+          }
+        },
+        {
+          "when": [
+            "snow"
+          ],
+          "append": "After the snow outside, the forge feels like a hug."
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "name": "Kitchen",
+      "region": "gallery",
+      "description": "A huge kitchen. Something bubbles in a cauldron labeled STEW (PROBABLY). A dumbwaiter sits in the wall and swinging doors lead somewhere with music.",
+      "choices": [
+        {
+          "id": "stew",
+          "text": "Eat the mystery stew",
+          "outcome": "death",
+          "message": "It was not stew."
+        },
+        {
+          "id": "dumbwaiter",
+          "text": "Ride the dumbwaiter down",
+          "outcome": "move",
+          "to": 22
+        },
+        {
+          "id": "doors",
+          "text": "Go through the swinging doors",
+          "outcome": "move",
+          "to": 33
+        }
+      ],
+      "weather_rules": []
+    },
+    {
+      "id": 30,
+      "name": "Library",
+      "region": "gallery",
+      "description": "Shelves to the ceiling and total silence. A rolling ladder leads up to a mezzanine, one red book sticks out a little too far, and a plain door sits in the back wall.",
+      "choices": [
+        {
+          "id": "read",
+          "text": "Read \"Weather for Dummies\"",
+          "outcome": "nothing",
+          "message": "Chapter 1: Lightning is bad. Chapter 2: See chapter 1."
+        },
+        {
+          "id": "ladder",
+          "text": "Climb the rolling ladder",
+          "outcome": "move",
+          "to": 31
+        },
+        {
+          "id": "book",
+          "text": "Pull the suspicious red book",
+          "outcome": "move",
+          "to": 24
+        },
+        {
+          "id": "door",
+          "text": "Try the plain door in the back",
+          "outcome": "move",
+          "to": 12
+        }
+      ],
+      "weather_rules": [
+        {
+          "when": [
+            "tremor"
+          ],
+          "append": "The shelves sway.",
+          "override": {
+            "ladder": {
+              "outcome": "death",
+              "message": "The ladder rolls. The shelf follows."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "name": "Observatory",
+      "region": "gallery",
+      "description": "A domed room with a giant brass telescope. A hatch in the dome opens onto the castle wall and a brass elevator waits in the corner.",
+      "choices": [
+        {
+          "id": "telescope",
+          "text": "Look through the telescope",
+          "outcome": "nothing",
+          "message": "You see the inside of a cloud. Riveting."
+        },
+        {
+          "id": "hatch",
+          "text": "Open the dome hatch",
+          "outcome": "move",
+          "to": 25
+        },
+        {
+          "id": "elevator",
+          "text": "Take the brass elevator down",
+          "outcome": "move",
+          "to": 42
+        }
+      ],
+      "weather_rules": [
+        {
+          "when": [
+            "clear"
+          ],
+          "append": "The sky is perfectly clear.",
+          "override": {
+            "telescope": {
+              "outcome": "move",
+              "to": 45,
+              "message": "Through the telescope you spot a gate in the cliffs and the star chart shows the way. You follow it."
+            }
+          }
+        },
+        {
+          "when": [
+            "cloudy"
+          ],
+          "append": "Clouds cover every star."
+        },
+        {
+          "when": [
+            "thunderstorm"
+          ],
+          "append": "The storm knocked the power out.",
+          "disable": [
+            "elevator"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "name": "Mirror Hall",
+      "region": "gallery",
+      "description": "Mirrors on every wall. Thousands of you. One of your reflections is waving, and you are not.",
+      "choices": [
+        {
+          "id": "follow",
+          "text": "Follow the reflection that waves at you",
+          "outcome": "move",
+          "to": 43
+        },
+        {
+          "id": "smash",
+          "text": "Smash a mirror",
+          "outcome": "death",
+          "message": "Seven years bad luck, all at once."
+        },
+        {
+          "id": "back",
+          "text": "Head back to the ballroom",
+          "outcome": "move",
+          "to": 33
+        }
+      ],
+      "weather_rules": []
+    },
+    {
+      "id": 33,
+      "name": "Ballroom",
+      "region": "gallery",
+      "description": "Ghosts waltz across a cracked marble floor to All Star by Smash Mouth, played by no one. A balcony overlooks a hedge maze.",
+      "choices": [
+        {
+          "id": "dance",
+          "text": "Join the dance",
+          "outcome": "nothing",
+          "message": "You are very bad at dancing. The ghosts are polite about it."
+        },
+        {
+          "id": "mirrors",
+          "text": "Cross to the mirror hall",
+          "outcome": "move",
+          "to": 32
+        },
+        {
+          "id": "balcony",
+          "text": "Drop down from the balcony (no climbing back up)",
+          "outcome": "move",
+          "to": 38
+        }
+      ],
+      "weather_rules": []
+    },
+    {
+      "id": 34,
+      "name": "Scarecrow Field",
+      "region": "wilds",
+      "description": "A cornfield full of scarecrows. Every time you look away, their heads have turned a little more toward you.",
+      "choices": [
+        {
+          "id": "ask",
+          "text": "Ask a scarecrow for directions",
+          "outcome": "nothing",
+          "message": "It points in every direction at once."
+        },
+        {
+          "id": "corn",
+          "text": "Run through the corn",
+          "outcome": "move",
+          "to": 36
+        },
+        {
+          "id": "windmill",
+          "text": "Climb the windmill",
+          "outcome": "move",
+          "to": 35
+        }
+      ],
+      "weather_rules": [
+        {
+          "when": [
+            "cloudy"
+          ],
+          "append": "A murder of crows circles under the gray sky.",
+          "override": {
+            "ask": {
+              "outcome": "move",
+              "to": 37,
+              "message": "A crow lands on the scarecrow's arm, caws, and leads you to a dry riverbed."
+            }
+          }
+        },
+        {
+          "when": [
+            "fog"
+          ],
+          "append": "You can barely see the corn in front of you.",
+          "override": {
+            "corn": {
+              "outcome": "death",
+              "message": "The corn goes on forever in the fog. So, eventually, do you."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "name": "Windmill",
+      "region": "wilds",
+      "description": "A creaky windmill. One sail hangs right next to the platform and a grain chute leads down the back.",
+      "choices": [
+        {
+          "id": "sail",
+          "text": "Grab hold of a windmill sail",
+          "outcome": "nothing",
+          "message": "There's no wind. It doesn't move. You feel silly."
+        },
+        {
+          "id": "down",
+          "text": "Climb back down to the field",
+          "outcome": "move",
+          "to": 34
+        },
+        {
+          "id": "chute",
+          "text": "Ride the grain chute (no climbing back up)",
+          "outcome": "move",
+          "to": 37
+        }
+      ],
+      "weather_rules": [
+        {
+          "when": [
+            "wind"
+          ],
+          "append": "The sails are spinning hard.",
+          "override": {
+            "sail": {
+              "outcome": "move",
+              "to": 25,
+              "message": "The sail whips you up and flings you over the castle wall. You land on the ramparts. Somehow fine."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "name": "Greenhouse",
+      "region": "wilds",
+      "description": "A steamy greenhouse. Vines everywhere, a flytrap the size of a car, and an irrigation pipe running into the ground.",
+      "choices": [
+        {
+          "id": "flytrap",
+          "text": "Pet the giant flytrap",
+          "outcome": "death",
+          "message": "Good boy. Good, hungry boy."
+        },
+        {
+          "id": "pipe",
+          "text": "Follow the irrigation pipe underground",
+          "outcome": "move",
+          "to": 39
+        },
+        {
+          "id": "flower",
+          "text": "Pick a glowing flower",
+          "outcome": "nothing",
+          "message": "It glows. That's it. That's the flower."
+        }
+      ],
+      "weather_rules": [
+        {
+          "when": [
+            "clear"
+          ],
+          "append": "Sunlight pours through the glass and the roof hatch is propped open.",
+          "add": [
+            {
+              "id": "roof",
+              "text": "Climb out the roof hatch",
+              "outcome": "move",
+              "to": 31
+            }
+          ]
+        },
+        {
+          "when": [
+            "snow"
+          ],
+          "append": "Snow piles on the glass, but inside it is warm."
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "name": "Dry Riverbed",
+      "region": "wilds",
+      "description": "Cracked mud and old bones. Someone painted a big X on a flat rock. A drainage tunnel gapes in the bank.",
+      "choices": [
+        {
+          "id": "upstream",
+          "text": "Follow the riverbed upstream",
+          "outcome": "move",
+          "to": 18
+        },
+        {
+          "id": "dig",
+          "text": "Dig where the X is",
+          "outcome": "nothing",
+          "message": "You find a coupon for Bee Movie. Expired."
+        },
+        {
+          "id": "tunnel",
+          "text": "Enter the drainage tunnel",
+          "outcome": "move",
+          "to": 39
+        }
+      ],
+      "weather_rules": [
+        {
+          "when": [
+            "rain"
+          ],
+          "append": "You hear a roar upstream.",
+          "override": {
+            "upstream": {
+              "outcome": "death",
+              "message": "Flash flood. The riverbed is a river again."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "name": "Hedge Maze",
+      "region": "wilds",
+      "description": "A maze inside the maze. The Master thinks this is hilarious.",
+      "choices": [
+        {
+          "id": "left",
+          "text": "Go left",
+          "outcome": "move",
+          "to": 9
+        },
+        {
+          "id": "right",
+          "text": "Go right",
+          "outcome": "move",
+          "to": 43
+        },
+        {
+          "id": "straight",
+          "text": "Go straight",
+          "outcome": "nothing",
+          "message": "Dead end. Hedges. More hedges."
+        }
+      ],
+      "weather_rules": [
+        {
+          "when": [
+            "fog"
+          ],
+          "append": "You can't see the end of your own arm.",
+          "override": {
+            "right": {
+              "outcome": "nothing",
+              "message": "You walk in a circle and end up where you started."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "name": "Sewer",
+      "region": "underworks",
+      "description": "A brick sewer tunnel. Rats scurry one way, a ladder climbs to a manhole, and far ahead there's a faint light.",
+      "choices": [
+        {
+          "id": "rats",
+          "text": "Follow the rats",
+          "outcome": "move",
+          "to": 40
+        },
+        {
+          "id": "ladder",
+          "text": "Climb the ladder to the manhole",
+          "outcome": "move",
+          "to": 6
+        },
+        {
+          "id": "light",
+          "text": "Wade toward the light",
+          "outcome": "move",
+          "to": 45
+        }
+      ],
+      "weather_rules": [
+        {
+          "when": [
+            "rain"
+          ],
+          "append": "Storm water is surging through the tunnel.",
+          "override": {
+            "light": {
+              "outcome": "death",
+              "message": "The surge carries you past the light and keeps going."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "name": "Mine Cart Tracks",
+      "region": "underworks",
+      "description": "Rusty tracks disappear into the dark. A mine cart sits ready and a lever sticks out of the wall.",
+      "choices": [
+        {
+          "id": "ride",
+          "text": "Ride the mine cart (one way trip)",
+          "outcome": "move",
+          "to": 41
+        },
+        {
+          "id": "walk",
+          "text": "Walk the tracks back toward daylight",
+          "outcome": "move",
+          "to": 5
+        },
+        {
+          "id": "lever",
+          "text": "Pull the rusty lever",
+          "outcome": "nothing",
+          "message": "Somewhere far away, something goes clunk."
+        }
+      ],
+      "weather_rules": [
+        {
+          "when": [
+            "tremor"
+          ],
+          "append": "The tracks are buckling.",
+          "override": {
+            "ride": {
+              "outcome": "death",
+              "message": "The cart leaves the tracks. The tracks leave the ground."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "name": "Boiler Room",
+      "region": "underworks",
+      "description": "Pipes hiss and groan. A big red valve, a vent big enough to crawl through, and maintenance stairs going up.",
+      "choices": [
+        {
+          "id": "valve",
+          "text": "Turn the big red valve",
+          "outcome": "nothing",
+          "message": "Every pipe screams at once. Then they stop. You decide not to touch it again."
+        },
+        {
+          "id": "vent",
+          "text": "Crawl through the vent",
+          "outcome": "move",
+          "to": 42
+        },
+        {
+          "id": "stairs",
+          "text": "Climb the maintenance stairs",
+          "outcome": "move",
+          "to": 10
+        }
+      ],
+      "weather_rules": [
+        {
+          "when": [
+            "extreme_heat"
+          ],
+          "append": "The pipes are glowing.",
+          "override": {
+            "vent": {
+              "outcome": "death",
+              "message": "The vent is basically an oven today."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "name": "Generator Room",
+      "region": "underworks",
+      "description": "A dead generator the size of a truck. A sign on the giant lever reads WEATHER MACHINE: OUT OF ORDER.",
+      "choices": [
+        {
+          "id": "lever",
+          "text": "Pull the giant lever",
+          "outcome": "nothing",
+          "message": "Nothing. It's out of order. The sign told you."
+        },
+        {
+          "id": "elevator",
+          "text": "Take the brass elevator up",
+          "outcome": "move",
+          "to": 31
+        },
+        {
+          "id": "vent",
+          "text": "Squeeze back through the vent",
+          "outcome": "move",
+          "to": 41
+        }
+      ],
+      "weather_rules": [
+        {
+          "when": [
+            "thunderstorm"
+          ],
+          "append": "Lightning strikes the rod on the roof and the generator roars to life.",
+          "override": {
+            "lever": {
+              "outcome": "move",
+              "to": 44,
+              "message": "The lever slams down and a hidden door grinds open."
+            }
+          },
+          "disable": [
+            "elevator"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "name": "Crypt",
+      "region": "underworks",
+      "description": "Stone coffins in rows. A skeleton in an adventurer's hat clutches a note. A cold draft comes from somewhere ahead.",
+      "choices": [
+        {
+          "id": "note",
+          "text": "Read the note",
+          "outcome": "nothing",
+          "message": "It says: \"The gate is real. Follow the cold air.\" Then, smaller: \"Don't eat the stew.\""
+        },
+        {
+          "id": "coffin",
+          "text": "Open the biggest coffin",
+          "outcome": "death",
+          "message": "A vampire. A very rude vampire who was sleeping."
+        },
+        {
+          "id": "draft",
+          "text": "Follow the cold draft",
+          "outcome": "move",
+          "to": 45
+        }
+      ],
+      "weather_rules": [
+        {
+          "when": [
+            "tremor"
+          ],
+          "append": "Dust falls from the ceiling.",
+          "disable": [
+            "draft"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "name": "Weather Machine",
+      "region": "finale",
+      "description": "The Master's secret: a humming machine with a big dial labeled SUNNY, RAIN, SNOW, STORM. It's set to whatever it's doing outside right now.",
+      "choices": [
+        {
+          "id": "sunny",
+          "text": "Set the dial to Sunny forever",
+          "outcome": "win",
+          "message": "You control the weather now. The Master files a formal complaint.",
+          "ending": "weather_machine"
+        },
+        {
+          "id": "smash",
+          "text": "Smash it with the nearest wrench",
+          "outcome": "death",
+          "message": "The storm inside the machine gets out."
+        }
+      ],
+      "weather_rules": []
+    },
+    {
+      "id": 45,
+      "name": "Antechamber",
+      "region": "finale",
+      "description": "A tall chamber carved with suns, clouds, raindrops and lightning bolts. At the far end, a huge gate.",
+      "choices": [
+        {
+          "id": "gate",
+          "text": "Approach the gate",
+          "outcome": "move",
+          "to": 46
+        },
+        {
+          "id": "read",
+          "text": "Read the inscription",
+          "outcome": "nothing",
+          "message": "It reads: \"Only the brave, or the very lost, get this far.\""
+        },
+        {
+          "id": "back",
+          "text": "Lose your nerve and drop back into the sewer",
+          "outcome": "move",
+          "to": 39
+        }
+      ],
+      "weather_rules": []
+    },
+    {
+      "id": 46,
+      "name": "The Exit",
+      "region": "finale",
+      "description": "The gate creaks open. Real daylight. Real air. Real weather.",
+      "choices": [
+        {
+          "id": "leave",
+          "text": "Step through the gate",
+          "outcome": "win",
+          "message": "You escape WeatherScape. Outside, the weather is exactly the same as where you live. Suspicious.",
+          "ending": "true_exit"
+        },
+        {
+          "id": "stay",
+          "text": "Stay in the maze",
+          "outcome": "restart",
+          "message": "Honestly? Fair. The Master was right. This was fun."
+        }
+      ],
+      "weather_rules": [
+        {
+          "when": [
+            "fog"
+          ],
+          "append": "You can't see past the gate, but you can feel fresh air."
+        }
+      ]
+    }
+  ]
+}
