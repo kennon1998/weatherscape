@@ -10,12 +10,12 @@ from app.content import CONTENT
 from app.db import engine
 from app.models import Run, RunEvent
 from app.weather import STATES
-from tests.conftest import OTHER_DEVICE
 
 ROOM_KEYS = {"id", "name", "region", "region_name", "description", "choices", "weather_state"}
 RUN_KEYS = {"id", "status", "current_room", "moves", "deaths", "weather_state", "weather_source", "tremor"}
 RUN_KEYS |= {"location_name", "visited_rooms", "created_at"}
 TROLL = ["straight", "right", "bridge", "wait"]
+OTHER_DEVICE = "0b9f4e9e-1c55-4a0c-b0a3-6f0c2b8e1d22"
 
 
 def assert_no_leak(room):

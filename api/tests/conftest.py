@@ -18,7 +18,6 @@ from app import main, weather  # noqa: E402
 from app.db import engine  # noqa: E402
 
 DEVICE = "6f1c2c0e-8f7a-4f53-9f0e-2d7a7f3b9a10"
-OTHER_DEVICE = "0b9f4e9e-1c55-4a0c-b0a3-6f0c2b8e1d22"
 FROZEN = weather.Weather("rain", "live", 61, 12.0, 10.0, True)
 
 
