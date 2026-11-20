@@ -10,6 +10,10 @@ class Settings(BaseSettings):
     weather_cache_seconds: int = 600
     weather_timeout_seconds: float = 3.0
     open_meteo_url: str = "https://api.open-meteo.com/v1/forecast"
+    geocode_url: str = "https://geocoding-api.open-meteo.com/v1/search"
+    # Local docker-compose credentials only; production sets DATABASE_URL in the host's env.
+    database_url: str = "postgresql+psycopg://weatherscape:weatherscape@localhost:5432/weatherscape"
+    rate_limit_per_minute: int = 60
 
 
 settings = Settings()

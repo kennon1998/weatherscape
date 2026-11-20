@@ -85,3 +85,31 @@ def _fetch(lat: float, lon: float) -> Weather:
     cur = r.json()["current"]
     code, temp, wind = int(cur["weather_code"]), float(cur["temperature_2m"]), float(cur["wind_speed_10m"])
     return Weather(map_state(code, temp, wind), "live", code, temp, wind, bool(cur["is_day"]))
+
+
+class GeocodeUnavailable(Exception):
+    """Open Meteo's city search failed (API: 502)."""
+
+
+def geocode(query: str) -> list[dict]:
+    """Up to 5 matching places as {name, region, country, lat, lon}."""
+    try:
+        r = httpx.get(
+            settings.geocode_url,
+            params={"name": query, "count": 5},
+            timeout=settings.weather_timeout_seconds,
+        )
+        r.raise_for_status()
+        results = r.json().get("results", [])  # Open Meteo omits "results" when nothing matches
+        return [
+            {
+                "name": p["name"],
+                "region": p.get("admin1"),
+                "country": p.get("country"),
+                "lat": p["latitude"],
+                "lon": p["longitude"],
+            }
+            for p in results[:5]
+        ]
+    except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError) as e:
+        raise GeocodeUnavailable from e
