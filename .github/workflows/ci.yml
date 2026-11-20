@@ -32,6 +32,8 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: ruff check . && ruff format --check .
       - run: pytest --cov=app --cov-report=term-missing
+      - name: engine.py and weather.py coverage at least 90%
+        run: coverage report --include=app/engine.py,app/weather.py --fail-under=90
 
   mobile:
     runs-on: ubuntu-latest
