@@ -32,7 +32,7 @@ jobs:
         run: |
           if [ -n "$DATABASE_URL" ] && [ -n "$RENDER_DEPLOY_HOOK" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"
           else echo "::notice::Deploy skipped: set DATABASE_URL and RENDER_DEPLOY_HOOK (docs/DEPLOY.md)"; fi
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         if: steps.ready.outputs.ok
         with:
           ref: ${{ env.SHA }}
