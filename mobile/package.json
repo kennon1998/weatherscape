@@ -11,20 +11,34 @@
     "typecheck": "tsc --noEmit",
     "lint": "expo lint && prettier --check .",
     "format": "prettier --write .",
-    "test": "jest"
+    "test": "jest",
+    "gen:api": "npx --yes -p typescript@5.9.3 -p openapi-typescript@7.13.0 openapi-typescript http://localhost:8000/openapi.json -o src/api/types.ts && prettier --write src/api/types.ts"
   },
   "jest": {
-    "preset": "jest-expo"
+    "preset": "jest-expo",
+    "setupFiles": [
+      "./jest.setup.js"
+    ],
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "/__tests__/test-utils"
+    ]
   },
   "prettier": {
     "singleQuote": true,
     "printWidth": 100
   },
   "dependencies": {
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "@tanstack/react-query": "5.108.1",
     "expo": "~58.0.26",
     "expo-constants": "~58.0.16",
+    "expo-crypto": "~58.0.8",
+    "expo-haptics": "~58.0.8",
     "expo-linking": "~58.0.17",
+    "expo-location": "~58.0.22",
     "expo-router": "~58.0.32",
+    "expo-secure-store": "~58.0.3",
     "expo-status-bar": "~58.0.5",
     "react": "19.3.0",
     "react-dom": "19.3.0",

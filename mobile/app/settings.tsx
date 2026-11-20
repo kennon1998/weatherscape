@@ -1,11 +1,108 @@
-import { Text, View } from 'react-native';
+import { useQueryClient } from '@tanstack/react-query';
+import { Alert, Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors, font } from '../src/theme';
+import { api } from '../src/api/client';
+import { Button } from '../src/components/Button';
+import { resetDeviceId } from '../src/lib/device';
+import { clearSettings, useSetting } from '../src/lib/settings';
+import { WEATHER, WEATHER_STATES } from '../src/lib/weather';
+import { colors, font, space } from '../src/theme';
+
+const REPO_URL = 'https://github.com/kennon1998/weatherscape';
 
 export default function SettingsScreen() {
+  const qc = useQueryClient();
+  const [units, setUnits] = useSetting('units');
+  const [practice, setPractice] = useSetting('practiceWeather');
+
+  const deleteMyData = () =>
+    Alert.alert('Delete my data?', 'This removes every run and ending for this phone.', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await api.deleteMyData();
+            await resetDeviceId();
+            await clearSettings();
+            qc.clear();
+            Alert.alert('Done', 'Your data is gone. The Master has forgotten you.');
+          } catch (e) {
+            Alert.alert('Could not delete', (e as Error).message);
+          }
+        },
+      },
+    ]);
+
   return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      <Text style={{ color: colors.text, fontSize: font.h2 }}>Settings</Text>
-    </View>
+    <SafeAreaView style={styles.root} edges={['top']}>
+      <ScrollView contentContainerStyle={styles.content}>
+        <Text style={styles.title} accessibilityRole="header">
+          Settings
+        </Text>
+
+        <Text style={styles.section}>Temperature</Text>
+        <View style={styles.row}>
+          <View style={styles.flex}>
+            <Button
+              label="°C"
+              selected={units === 'c'}
+              onPress={() => setUnits('c')}
+              accessibilityLabel="Celsius"
+            />
+          </View>
+          <View style={styles.flex}>
+            <Button
+              label="°F"
+              selected={units === 'f'}
+              onPress={() => setUnits('f')}
+              accessibilityLabel="Fahrenheit"
+            />
+          </View>
+        </View>
+
+        <Text style={styles.section}>Practice mode default</Text>
+        <View style={styles.grid}>
+          {WEATHER_STATES.map((s) => (
+            <View key={s} style={styles.cell}>
+              <Button
+                label={`${WEATHER[s].icon} ${WEATHER[s].label}`}
+                selected={practice === s}
+                onPress={() => setPractice(s)}
+              />
+            </View>
+          ))}
+        </View>
+
+        <Text style={styles.section}>Your data</Text>
+        <Button label="Delete my data" onPress={deleteMyData} />
+
+        <Text style={styles.section}>About</Text>
+        <Text style={styles.body}>
+          <Text style={styles.bold}>School project.</Text> WeatherScape began in Spring 2020 as my
+          course project for CMPS 453 Software Engineering at the University of Louisiana at
+          Lafayette, where I designed the concept and wrote the game code. This repository is a 2026
+          ground up rebuild, written from scratch from my original room data, prototypes and design
+          notes.
+        </Text>
+        <Text style={styles.body}>Weather data by Open-Meteo.com.</Text>
+        <Button label="Source code on GitHub" onPress={() => Linking.openURL(REPO_URL)} />
+      </ScrollView>
+    </SafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+  content: { padding: space.lg, gap: space.sm },
+  title: { color: colors.text, fontSize: font.h2, fontWeight: '800' },
+  section: { color: colors.accent, fontSize: font.small, fontWeight: '700', marginTop: space.md },
+  row: { flexDirection: 'row', gap: space.sm },
+  flex: { flex: 1 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -space.xs },
+  cell: { width: '50%', padding: space.xs },
+  body: { color: colors.text, fontSize: font.body, lineHeight: 24 },
+  bold: { fontWeight: '800' },
+});
