@@ -1,0 +1,34 @@
+# Local development: `docker compose up` starts Postgres and the API with live reload on localhost:8000.
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: weatherscape
+      POSTGRES_PASSWORD: weatherscape
+      POSTGRES_DB: weatherscape
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U weatherscape"]
+      interval: 2s
+      retries: 15
+
+  api:
+    build: ./api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./api:/app
+      - /app/.venv
+    environment:
+      DATABASE_URL: postgresql+psycopg://weatherscape:weatherscape@db:5432/weatherscape
+      WATCHFILES_FORCE_POLLING: "true"  # file events from a Windows or macOS host do not reach the container
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
