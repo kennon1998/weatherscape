@@ -1,0 +1,16 @@
+# Practice mode, clear sky: straight, right, bridge, wait wins "The Troll's Wish".
+# Run: maestro test mobile/.maestro/troll.yaml (needs the app on an emulator or device)
+appId: com.kennon1998.weatherscape
+---
+- launchApp:
+    clearState: true
+- tapOn: Practice mode
+- tapOn: .*Clear
+- tapOn: Start practice
+# Choice buttons read "2. text" on screen and "Choice 2: text" to accessibility services.
+- tapOn: '(Choice )?2[.:] .*door straight ahead.*'
+- tapOn: '(Choice )?3[.:] .*giant walrus.*'
+- tapOn: '(Choice )?2[.:] A bridge that looks like it could collapse.*'
+- tapOn: '(Choice )?2[.:] Wait a moment before deciding'
+- assertVisible: .*You won!
+- assertVisible: "The Troll's Wish"

@@ -25,7 +25,7 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://weatherscape:weatherscape@db:5432/weatherscape
       WATCHFILES_FORCE_POLLING: "true"  # file events from a Windows or macOS host do not reach the container
-    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --no-access-log"
     depends_on:
       db:
         condition: service_healthy

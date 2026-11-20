@@ -1,10 +1,13 @@
 """Every endpoint and error code in brief section 8."""
 
+import json
+
 import httpx
 import pytest
 import respx
 from sqlmodel import Session, select
 
+from app import log
 from app.config import settings
 from app.content import CONTENT
 from app.db import engine
@@ -340,3 +343,26 @@ def test_rate_limit_is_429(client, monkeypatch):
     assert [client.get("/api/v1/meta").status_code for _ in range(4)] == [200, 200, 200, 429]
     assert client.get("/api/v1/meta", headers={"X-Device-Id": OTHER_DEVICE}).status_code == 200
     assert client.get("/health").status_code == 200  # uptime checks are never limited
+
+
+# ---------- operations ----------
+
+
+def test_request_id_is_echoed(client):
+    assert client.get("/api/v1/meta", headers={"X-Request-Id": "abc123"}).headers["X-Request-Id"] == "abc123"
+    assert len(client.get("/api/v1/meta").headers["X-Request-Id"]) == 32
+
+
+def test_large_body_is_413(client):
+    r = client.post(
+        "/api/v1/runs", content=b"{" + b" " * 20_000 + b"}", headers={"Content-Type": "application/json"}
+    )
+    assert r.status_code == 413
+
+
+def test_run_start_logs_weather_source_as_json(client, caplog):
+    start(client, weather="snow", tremor=False)
+    record = next(r for r in caplog.records if r.getMessage() == "run started")
+    assert record.fields["source"] == "practice" and record.fields["weather"] == "snow"
+    line = json.loads(log.JsonFormatter().format(record))
+    assert line["msg"] == "run started" and line["source"] == "practice" and "request_id" in line

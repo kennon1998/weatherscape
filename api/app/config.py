@@ -1,3 +1,4 @@
+from pydantic import field_validator
 from pydantic_settings import BaseSettings
 
 
@@ -14,6 +15,16 @@ class Settings(BaseSettings):
     # Local docker-compose credentials only; production sets DATABASE_URL in the host's env.
     database_url: str = "postgresql+psycopg://weatherscape:weatherscape@localhost:5432/weatherscape"
     rate_limit_per_minute: int = 60
+    max_body_bytes: int = 16_384
+
+    @field_validator("database_url")
+    @classmethod
+    def _use_psycopg3(cls, url: str) -> str:
+        """Hosts like Neon hand out postgres:// URLs; SQLAlchemy needs the psycopg (v3) driver named."""
+        for prefix in ("postgres://", "postgresql://"):
+            if url.startswith(prefix):
+                return "postgresql+psycopg://" + url.removeprefix(prefix)
+        return url
 
 
 settings = Settings()

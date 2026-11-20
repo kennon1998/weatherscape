@@ -1,0 +1,63 @@
+name: Deploy API
+
+# Runs after CI passes on main. Does nothing until the DATABASE_URL and RENDER_DEPLOY_HOOK
+# secrets exist (see docs/DEPLOY.md), so pushes before setup don't fill the package registry.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-api
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: ghcr.io/kennon1998/weatherscape-api
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+    steps:
+      - name: Deploy secrets are set
+        id: ready
+        run: |
+          if [ -n "$DATABASE_URL" ] && [ -n "$RENDER_DEPLOY_HOOK" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"
+          else echo "::notice::Deploy skipped: set DATABASE_URL and RENDER_DEPLOY_HOOK (docs/DEPLOY.md)"; fi
+      - uses: actions/checkout@v5
+        if: steps.ready.outputs.ok
+        with:
+          ref: ${{ env.SHA }}
+      - uses: docker/login-action@v4
+        if: steps.ready.outputs.ok
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v7
+        if: steps.ready.outputs.ok
+        with:
+          context: api
+          push: true
+          tags: ${{ env.IMAGE }}:${{ env.SHA }},${{ env.IMAGE }}:latest
+      - name: Run migrations
+        if: steps.ready.outputs.ok
+        run: docker run --rm -e DATABASE_URL "$IMAGE:$SHA" alembic upgrade head
+      - name: Deploy to Render
+        if: steps.ready.outputs.ok
+        run: curl -fsS -X POST "$RENDER_DEPLOY_HOOK&imgURL=$(jq -rn --arg u "$IMAGE:$SHA" '$u|@uri')" > /dev/null
+      - name: Keep only the 5 newest images
+        if: steps.ready.outputs.ok
+        uses: actions/delete-package-versions@v5
+        with:
+          package-name: weatherscape-api
+          package-type: container
+          min-versions-to-keep: 5

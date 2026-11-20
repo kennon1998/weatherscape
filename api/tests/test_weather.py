@@ -106,3 +106,12 @@ def test_practice_mode_skips_open_meteo():
     route = respx.get(URL)
     assert current_weather(30.22, -92.02, practice="snow") == weather.Weather("snow", "practice")
     assert not route.called
+
+
+@pytest.mark.parametrize(
+    "url", ["postgres://u:p@h/db?sslmode=require", "postgresql://u:p@h/db?sslmode=require"]
+)
+def test_database_url_uses_psycopg3(url):
+    from app.config import Settings
+
+    assert Settings(database_url=url).database_url == "postgresql+psycopg://u:p@h/db?sslmode=require"

@@ -86,9 +86,8 @@ def create_run(body: RunCreate, device: Device, session: DB) -> RunWithRoom:
     )
     session.add(run)
     session.commit()
-    log.info(
-        "run started run_id=%s weather=%s source=%s tremor=%s", run.id, weather.state, weather.source, tremor
-    )
+    fields = {"run_id": run.id, "weather": weather.state, "source": weather.source, "tremor": tremor}
+    log.info("run started", extra={"fields": fields})
     return with_room(run)
 
 
