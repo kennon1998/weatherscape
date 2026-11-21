@@ -21,28 +21,34 @@ from app.models import (
     RunWithRoom,
 )
 from app.routers.devices import DB, Device
+from app.services import narrator
 from app.weather import current_weather
 
 log = logging.getLogger(__name__)
 router = APIRouter(prefix="/runs", tags=["runs"])
 
 
-def room_out(run: Run) -> RoomOut:
+def room_out(run: Run, session: Session | None = None) -> RoomOut:
+    """The room as the app shows it. Pass a session to use the AI narrator (stretch)."""
     room = CONTENT.rooms[run.current_room]
-    resolved = engine.resolve(room, run.weather_state, run.tremor, run.location_name)
+    resolved = engine.resolve(room, run.weather_state, run.tremor, narrator.PLACEHOLDER)
+    description = resolved.description
+    if session is not None and not run.tremor:  # tremor text varies per run, so it isn't cached
+        description = narrator.narrate(session, room.id, run.weather_state, description)
+    description = description.replace(narrator.PLACEHOLDER, run.location_name or "your area")
     return RoomOut(
         id=room.id,
         name=room.name,
         region=room.region,
         region_name=CONTENT.regions[room.region],
-        description=resolved.description,
+        description=description,
         choices=[ChoiceOut(id=c.id, text=c.text) for c in resolved.choices],  # never outcome/to/message
         weather_state=run.weather_state,
     )
 
 
-def with_room(run: Run) -> RunWithRoom:
-    return RunWithRoom(run=RunOut.model_validate(run, from_attributes=True), room=room_out(run))
+def with_room(run: Run, session: Session | None = None) -> RunWithRoom:
+    return RunWithRoom(run=RunOut.model_validate(run, from_attributes=True), room=room_out(run, session))
 
 
 def load_run(session: Session, run_id: uuid.UUID, device: uuid.UUID, lock: bool = False) -> Run:
@@ -92,8 +98,9 @@ def create_run(body: RunCreate, device: Device, session: DB) -> RunWithRoom:
 
 
 @router.get("/{run_id}")
-def get_run(run_id: uuid.UUID, device: Device, session: DB) -> RunWithRoom:
-    return with_room(load_run(session, run_id, device))
+def get_run(run_id: uuid.UUID, device: Device, session: DB, narrate: bool = False) -> RunWithRoom:
+    """Resume a run. `narrate=true` asks the optional AI narrator to retell the room."""
+    return with_room(load_run(session, run_id, device), session if narrate else None)
 
 
 @router.post("/{run_id}/choose")

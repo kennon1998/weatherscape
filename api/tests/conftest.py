@@ -35,7 +35,7 @@ def database():
 @pytest.fixture
 def client(database, monkeypatch):
     with engine.begin() as conn:
-        conn.execute(text("TRUNCATE runs, run_events, endings_found"))
+        conn.execute(text("TRUNCATE runs, run_events, endings_found, devices, narrations"))
     main._hits.clear()
     weather._cache.clear()
     monkeypatch.setattr(weather, "_fetch", lambda lat, lon: FROZEN)

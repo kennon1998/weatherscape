@@ -121,6 +121,7 @@ def test_meta(client):
         "regions": CONTENT.regions,
         "endings": CONTENT.endings,
         "weather_states": list(STATES),
+        "features": {"stats": True, "narrator": False, "notifications": False},
     }
 
 

@@ -2,7 +2,9 @@ import logging
 import time
 import uuid
 from collections import Counter
+from contextlib import asynccontextmanager
 
+from apscheduler.schedulers.background import BackgroundScheduler
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
@@ -10,11 +12,26 @@ from app import log
 from app.config import settings
 from app.content import CONTENT
 from app.routers import devices, endings, rooms, runs, stats, weather
+from app.services import notifier
 
 log.setup()
 access = logging.getLogger("app.access")
 
-app = FastAPI(title="WeatherScape API", version="0.1.0")
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    # shortcut: the alert job runs inside the API process, so 2+ instances would send duplicates;
+    # move it to a single scheduled job (cron) if the API ever scales out.
+    scheduler = BackgroundScheduler()
+    if settings.notifications_enabled:
+        scheduler.add_job(notifier.run_once, "interval", minutes=settings.notify_every_minutes)
+        scheduler.start()
+    yield
+    if scheduler.running:
+        scheduler.shutdown(wait=False)
+
+
+app = FastAPI(title="WeatherScape API", version="0.1.0", lifespan=lifespan)
 for module in (weather, rooms, runs, endings, stats, devices):
     app.include_router(module.router, prefix="/api/v1")
 

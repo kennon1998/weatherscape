@@ -17,6 +17,17 @@ class Settings(BaseSettings):
     rate_limit_per_minute: int = 60
     max_body_bytes: int = 16_384
 
+    # Stretch features (milestone 7), each behind a flag.
+    stats_enabled: bool = True
+    narrator_enabled: bool = False
+    narrator_model: str = "claude-opus-5-5"
+    narrator_timeout_seconds: float = 5.0
+    narrator_daily_cap: int = 200
+    anthropic_api_key: str = ""
+    notifications_enabled: bool = False
+    notify_every_minutes: int = 30
+    expo_push_url: str = "https://exp.host/--/api/v2/push/send"
+
     @field_validator("database_url")
     @classmethod
     def _use_psycopg3(cls, url: str) -> str:

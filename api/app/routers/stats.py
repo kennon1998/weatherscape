@@ -1,6 +1,7 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from sqlmodel import func, select
 
+from app.config import settings
 from app.content import CONTENT
 from app.models import EndingCount, EndingFound, RoomDeaths, Run, RunEvent, Stats
 from app.routers.devices import DB
@@ -11,6 +12,8 @@ router = APIRouter(tags=["stats"])
 @router.get("/stats")
 def stats(session: DB) -> Stats:
     """Aggregates across all players. No device data leaves this endpoint."""
+    if not settings.stats_enabled:
+        raise HTTPException(404, "Stats are not enabled on this server")
     deaths = session.exec(
         select(RunEvent.room_id, RunEvent.weather_state, func.count())
         .where(RunEvent.outcome == "death")
