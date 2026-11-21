@@ -34,3 +34,14 @@ test('practice mode offers all 8 weathers and a tremor toggle', async () => {
   }
   expect(screen.getByLabelText('Tremor')).toBeTruthy();
 });
+
+test('starting a run while offline shows the Master line screen', async () => {
+  const { api, OfflineError } = jest.requireActual('../src/api/client');
+  jest.spyOn(api, 'createRun').mockRejectedValue(new OfflineError());
+  await renderWithQuery(<StartScreen />);
+  await fireEvent.press(screen.getByLabelText('Practice mode'));
+  await fireEvent.press(screen.getByLabelText('Start practice'));
+  expect(await screen.findByText("📞 The Master's line is down")).toBeTruthy();
+  await fireEvent.press(screen.getByLabelText('Retry'));
+  expect(await screen.findByText('WEATHERSCAPE')).toBeTruthy();
+});

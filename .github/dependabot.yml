@@ -15,3 +15,7 @@ updates:
   - package-ecosystem: docker
     directory: /api
     schedule: { interval: monthly }
+    ignore:
+      # The API is pinned to Python 3.12 (pyproject requires-python); only take 3.12 patch images.
+      - dependency-name: python
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']

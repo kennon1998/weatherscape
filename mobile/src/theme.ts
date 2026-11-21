@@ -16,7 +16,19 @@ export const colors = {
   scrim: 'rgba(0,0,0,0.6)',
 };
 
-/** Backdrop tint per weather; the animated effects arrive in milestone 6. */
+export const effectColors = {
+  rain: 'rgba(150,190,255,0.7)',
+  snow: 'rgba(255,255,255,0.9)',
+  flash: '#ffffff',
+  fog: 'rgba(200,205,215,0.18)',
+  cloud: 'rgba(170,180,200,0.35)',
+  sun: '#ffc93c',
+  sunGlow: 'rgba(255,201,60,0.25)',
+  heat: 'rgba(255,120,40,1)',
+  grass: '#4f8a4b',
+};
+
+/** Backdrop tint per weather, under the animated effect. */
 export const weatherColors: Record<WeatherState, string> = {
   clear: '#2b2410',
   cloudy: '#1d222c',

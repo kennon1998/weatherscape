@@ -1,30 +1,51 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { WeatherState } from '../api/client';
 import { WEATHER } from '../lib/weather';
-import { colors, font, radius, weatherColors } from '../theme';
+import { colors, radius, weatherColors } from '../theme';
+import { Drift, Grass, Heat, HEIGHT, Lightning, Rain, Sun } from './effects';
 
-/** The room image area. A tinted panel for now; animated effects come in milestone 6. */
+const EFFECT: Record<WeatherState, () => React.ReactNode> = {
+  clear: () => <Sun />,
+  cloudy: () => <Drift cloud />,
+  rain: () => <Rain />,
+  snow: () => <Rain snow count={22} />,
+  thunderstorm: () => (
+    <>
+      <Rain count={36} />
+      <Lightning />
+    </>
+  ),
+  wind: () => <Grass />,
+  fog: () => <Drift cloud={false} />,
+  extreme_heat: () => (
+    <>
+      <Sun />
+      <Heat />
+    </>
+  ),
+};
+
+/** The room image area from the 2020 prototype: an animated scene for the run's weather. */
 export function WeatherBackdrop({ state }: { state: WeatherState }) {
   return (
     <View
       style={[styles.area, { backgroundColor: weatherColors[state] }]}
+      accessible
       accessibilityRole="image"
       accessibilityLabel={`Weather: ${WEATHER[state].label}`}
     >
-      <Text style={styles.icon}>{WEATHER[state].icon}</Text>
+      {EFFECT[state]()}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   area: {
-    height: 140,
+    height: HEIGHT,
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
+    overflow: 'hidden',
   },
-  icon: { fontSize: font.h1 * 1.5 },
 });

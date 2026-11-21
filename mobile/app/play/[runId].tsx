@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import type { ChooseResult } from '../../src/api/client';
 import { ChoiceList } from '../../src/components/ChoiceList';
 import { CommandInput } from '../../src/components/CommandInput';
+import { Shake } from '../../src/components/effects';
 import { ErrorView } from '../../src/components/ErrorView';
 import { OutcomeSheet } from '../../src/components/OutcomeSheet';
 import { RoomCard } from '../../src/components/RoomCard';
@@ -58,15 +59,19 @@ export default function RoomScreen() {
 
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <WeatherBackdrop state={run.data.run.weather_state} />
-        <StatusBar run={run.data.run} />
-        <RoomCard key={`${room.id}:${room.description}`} room={room} />
-        {run.data.run.status === 'won' ? (
-          <Text style={styles.toast}>This run is over. Start a new one from the Play tab.</Text>
-        ) : (
-          <ChoiceList choices={room.choices} onChoose={onChoose} disabled={busy} />
-        )}
+      <ScrollView keyboardShouldPersistTaps="handled">
+        <Shake active={run.data.run.tremor} key={room.id}>
+          <View style={styles.content}>
+            <WeatherBackdrop state={run.data.run.weather_state} />
+            <StatusBar run={run.data.run} />
+            <RoomCard key={`${room.id}:${room.description}`} room={room} />
+            {run.data.run.status === 'won' ? (
+              <Text style={styles.toast}>This run is over. Start a new one from the Play tab.</Text>
+            ) : (
+              <ChoiceList choices={room.choices} onChoose={onChoose} disabled={busy} />
+            )}
+          </View>
+        </Shake>
       </ScrollView>
       <View style={styles.bottom}>
         {toast && (

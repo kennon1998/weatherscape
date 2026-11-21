@@ -3,8 +3,9 @@ import { useEffect, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import type { RunCreate, WeatherState } from '../src/api/client';
+import { OfflineError, type RunCreate, type WeatherState } from '../src/api/client';
 import { Button } from '../src/components/Button';
+import { ErrorView } from '../src/components/ErrorView';
 import { useCreateRun, useGeocode, useRun, useWeather } from '../src/hooks';
 import { currentPlace, hasLocationPermission, round2, type Here } from '../src/lib/location';
 import { useSetting } from '../src/lib/settings';
@@ -34,7 +35,9 @@ export default function StartScreen() {
   const start = (body: RunCreate) =>
     createRun.mutate(body, {
       onSuccess: (data) => router.push(`/play/${data.run.id}`),
-      onError: (e) => Alert.alert('Could not start a run', e.message),
+      onError: (e) => {
+        if (!(e instanceof OfflineError)) Alert.alert('Could not start a run', e.message);
+      },
     });
 
   const useMyLocation = async () => {
@@ -47,6 +50,10 @@ export default function StartScreen() {
     start({ lat: place.lat, lon: place.lon, location_name: place.name ?? null });
   };
 
+  if (createRun.error instanceof OfflineError) {
+    return <ErrorView error={createRun.error} onRetry={() => createRun.reset()} />;
+  }
+
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
@@ -57,7 +64,7 @@ export default function StartScreen() {
           The weather outside decides which paths open, close, or kill you.
         </Text>
 
-        <View style={styles.card} accessible accessibilityLabel="Weather where you are">
+        <View style={styles.card} accessible>
           {weather.data ? (
             <Text style={styles.cardText}>
               {WEATHER[weather.data.state].icon} {WEATHER[weather.data.state].label}
