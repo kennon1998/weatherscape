@@ -13,6 +13,8 @@ export type WeatherState = Weather['state'];
 export type Place = Schemas['Place'];
 export type Ending = Schemas['EndingOut'];
 export type Meta = Schemas['Meta'];
+export type Stats = Schemas['Stats'];
+export type DeviceIn = Schemas['DeviceIn'];
 
 export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8000';
 const TIMEOUT_MS = 10_000;
@@ -70,10 +72,13 @@ export const api = {
     request<Weather>(`/weather?${query(params)}`),
   geocode: (q: string) => request<Place[]>(`/geocode?${query({ q })}`),
   createRun: (body: RunCreate) => request<RunWithRoom>('/runs', 'POST', body),
-  getRun: (id: string) => request<RunWithRoom>(`/runs/${id}`),
+  getRun: (id: string, narrate = false) =>
+    request<RunWithRoom>(`/runs/${id}${narrate ? '?narrate=true' : ''}`),
   choose: (id: string, choiceId: string) =>
     request<ChooseResult>(`/runs/${id}/choose`, 'POST', { choice_id: choiceId }),
   restart: (id: string) => request<RunWithRoom>(`/runs/${id}/restart`, 'POST'),
   endings: () => request<Ending[]>('/endings'),
   deleteMyData: () => request<void>('/devices/me', 'DELETE'),
+  stats: () => request<Stats>('/stats'),
+  registerDevice: (body: DeviceIn) => request<void>('/devices', 'POST', body),
 };

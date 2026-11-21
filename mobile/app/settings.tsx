@@ -1,13 +1,15 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { Alert, Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Linking, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { api } from '../src/api/client';
 import { Button } from '../src/components/Button';
+import { useMeta } from '../src/hooks';
+import { turnAlertsOff, turnAlertsOn } from '../src/lib/alerts';
 import { resetDeviceId } from '../src/lib/device';
 import { clearSettings, useSetting } from '../src/lib/settings';
 import { WEATHER, WEATHER_STATES } from '../src/lib/weather';
-import { colors, font, space } from '../src/theme';
+import { colors, font, space, TAP } from '../src/theme';
 
 const REPO_URL = 'https://github.com/kennon1998/weatherscape';
 
@@ -15,6 +17,19 @@ export default function SettingsScreen() {
   const qc = useQueryClient();
   const [units, setUnits] = useSetting('units');
   const [practice, setPractice] = useSetting('practiceWeather');
+  const [narrator, setNarrator] = useSetting('narrator');
+  const [alerts, setAlerts] = useSetting('alerts');
+  const features = useMeta().data?.features;
+
+  const toggleAlerts = async (on: boolean) => {
+    try {
+      const problem = on ? await turnAlertsOn() : (await turnAlertsOff(), null);
+      if (problem) return Alert.alert('Weather alerts', problem);
+      await setAlerts(on ? 'on' : 'off');
+    } catch (e) {
+      Alert.alert('Weather alerts', (e as Error).message);
+    }
+  };
 
   const deleteMyData = () =>
     Alert.alert('Delete my data?', 'This removes every run and ending for this phone.', [
@@ -76,6 +91,38 @@ export default function SettingsScreen() {
           ))}
         </View>
 
+        {(features?.narrator || features?.notifications) && (
+          <Text style={styles.section}>Extras</Text>
+        )}
+        {features?.narrator && (
+          <View style={styles.switchRow}>
+            <View style={styles.flex}>
+              <Text style={styles.body}>AI narrator</Text>
+              <Text style={styles.muted}>Retells each room in the mood of the weather.</Text>
+            </View>
+            <Switch
+              value={narrator === 'on'}
+              onValueChange={(on) => setNarrator(on ? 'on' : 'off')}
+              accessibilityLabel="AI narrator"
+            />
+          </View>
+        )}
+        {features?.notifications && (
+          <View style={styles.switchRow}>
+            <View style={styles.flex}>
+              <Text style={styles.body}>Weather alerts</Text>
+              <Text style={styles.muted}>
+                At most one a day when the weather opens new paths. Never at night.
+              </Text>
+            </View>
+            <Switch
+              value={alerts === 'on'}
+              onValueChange={toggleAlerts}
+              accessibilityLabel="Weather alerts"
+            />
+          </View>
+        )}
+
         <Text style={styles.section}>Your data</Text>
         <Button label="Delete my data" onPress={deleteMyData} />
 
@@ -105,4 +152,6 @@ const styles = StyleSheet.create({
   cell: { width: '50%', padding: space.xs },
   body: { color: colors.text, fontSize: font.body, lineHeight: 24 },
   bold: { fontWeight: '800' },
+  muted: { color: colors.muted, fontSize: font.small },
+  switchRow: { minHeight: TAP, flexDirection: 'row', alignItems: 'center', gap: space.md },
 });

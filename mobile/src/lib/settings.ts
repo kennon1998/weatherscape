@@ -8,9 +8,17 @@ export type Settings = {
   units: 'c' | 'f';
   practiceWeather: WeatherState;
   lastRunId: string;
+  narrator: 'on' | 'off';
+  alerts: 'on' | 'off';
 };
 
-const DEFAULTS: Settings = { units: 'c', practiceWeather: 'clear', lastRunId: '' };
+const DEFAULTS: Settings = {
+  units: 'c',
+  practiceWeather: 'clear',
+  lastRunId: '',
+  narrator: 'off',
+  alerts: 'off',
+};
 
 export function useSetting<K extends keyof Settings>(key: K) {
   const qc = useQueryClient();

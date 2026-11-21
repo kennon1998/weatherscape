@@ -33,7 +33,8 @@
         {
           "locationWhenInUsePermission": "WeatherScape uses your rough location (about 1 km) to check the real weather, which decides which paths open in the maze."
         }
-      ]
+      ],
+      "expo-notifications"
     ]
   }
 }

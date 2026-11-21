@@ -20,10 +20,19 @@ export const useWeather = (
 export const useGeocode = (q: string) =>
   useQuery({ queryKey: ['geocode', q], queryFn: () => api.geocode(q), enabled: q.length >= 2 });
 
-export const useRun = (runId: string | undefined) =>
-  useQuery({ queryKey: ['run', runId], queryFn: () => api.getRun(runId!), enabled: !!runId });
+/** A run and its room. With the narrator setting on, the room text comes from the AI narrator. */
+export function useRun(runId: string | undefined) {
+  const [narrator] = useSetting('narrator');
+  return useQuery({
+    queryKey: ['run', runId],
+    queryFn: () => api.getRun(runId!, narrator === 'on'),
+    enabled: !!runId,
+  });
+}
 
 export const useEndings = () => useQuery({ queryKey: ['endings'], queryFn: api.endings });
+
+export const useStats = () => useQuery({ queryKey: ['stats'], queryFn: api.stats });
 
 export function useCreateRun() {
   const qc = useQueryClient();
@@ -39,10 +48,13 @@ export function useCreateRun() {
 
 export function useChoose(runId: string) {
   const qc = useQueryClient();
+  const [narrator] = useSetting('narrator');
   return useMutation({
     mutationFn: (choiceId: string) => api.choose(runId, choiceId),
     onSuccess: (result) => {
       qc.setQueryData<RunWithRoom>(['run', runId], { run: result.run, room: result.room });
+      // Show the plain text at once, then swap in the narrated version when it arrives.
+      if (narrator === 'on') qc.invalidateQueries({ queryKey: ['run', runId] });
       if (result.outcome === 'win') qc.invalidateQueries({ queryKey: ['endings'] });
     },
   });

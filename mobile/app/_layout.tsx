@@ -29,6 +29,7 @@ export default function RootLayout() {
         <Tabs.Screen name="endings" options={{ title: 'Endings' }} />
         <Tabs.Screen name="settings" options={{ title: 'Settings' }} />
         <Tabs.Screen name="play/[runId]" options={{ href: null }} />
+        <Tabs.Screen name="stats" options={{ href: null }} />
       </Tabs>
     </QueryClientProvider>
   );

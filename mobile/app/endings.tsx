@@ -1,13 +1,17 @@
+import { useRouter } from 'expo-router';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Button } from '../src/components/Button';
 import { ErrorView } from '../src/components/ErrorView';
-import { useEndings } from '../src/hooks';
+import { useEndings, useMeta } from '../src/hooks';
 import { ENDING_HINTS } from '../src/lib/weather';
 import { colors, font, radius, space } from '../src/theme';
 
 export default function EndingsScreen() {
   const endings = useEndings();
+  const router = useRouter();
+  const showStats = useMeta().data?.features.stats;
   if (endings.error) return <ErrorView error={endings.error} onRetry={() => endings.refetch()} />;
   if (!endings.data) return <ActivityIndicator style={styles.loading} color={colors.accent} />;
   const found = endings.data.filter((e) => e.found_at).length;
@@ -43,6 +47,7 @@ export default function EndingsScreen() {
             )}
           </View>
         ))}
+        {showStats && <Button label="Everyone's stats" onPress={() => router.push('/stats')} />}
       </ScrollView>
     </SafeAreaView>
   );

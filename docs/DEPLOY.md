@@ -39,3 +39,14 @@ about a minute.
 
 Install [Maestro](https://maestro.mobile.dev), install the APK on an emulator or phone, then run
 `maestro test mobile/.maestro/troll.yaml`.
+
+## Optional extras (milestone 7)
+
+Each is a flag in the API's environment (set it on Render). They show up in the app automatically
+through `/api/v1/meta`.
+
+| Env var | Default | What it does |
+| --- | --- | --- |
+| `STATS_ENABLED` | `true` | `/api/v1/stats` and the "Everyone's stats" screen |
+| `NARRATOR_ENABLED` + `ANTHROPIC_API_KEY` | off | AI narrator retells rooms (Settings toggle). Each room and weather pair is generated once and cached; `NARRATOR_DAILY_CAP` (200) limits new calls per day. `NARRATOR_MODEL` defaults to `claude-opus-5-5`. This calls a paid API. |
+| `NOTIFICATIONS_ENABLED` | off | Weather alert push notifications (Settings toggle). Needs the EAS project id in `app.json`. The check runs inside the API every `NOTIFY_EVERY_MINUTES` (30); free Render services sleep when idle, so alerts only go out while the API is awake. |

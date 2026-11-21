@@ -148,6 +148,9 @@ endings and stats.
 - CI/CD: tests on every push, automatic API deploys, Android builds on release tags
 - A 46 room maze with a validator that proves every weather can be won and no room traps you
 - Practice mode, animated weather, haptics, and a "delete my data" button
+- Optional extras, each behind a server flag: an everyone's-stats screen, weather alert push
+  notifications, and an AI narrator that retells rooms in the mood of the weather (it can never
+  change the exits)
 
 ## License
 

@@ -47,7 +47,7 @@ export interface paths {
     };
     /**
      * Meta
-     * @description Labels for the app: region names, ending names, weather states.
+     * @description Labels for the app: region names, ending names, weather states, and which extras are on.
      */
     get: operations['meta_api_v1_meta_get'];
     put?: never;
@@ -82,7 +82,10 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** Get Run */
+    /**
+     * Get Run
+     * @description Resume a run. `narrate=true` asks the optional AI narrator to retell the room.
+     */
     get: operations['get_run_api_v1_runs__run_id__get'];
     put?: never;
     post?: never;
@@ -178,9 +181,29 @@ export interface paths {
     post?: never;
     /**
      * Delete My Data
-     * @description Delete every run, run event and ending for this device.
+     * @description Delete every run, run event, ending and push token for this device.
      */
     delete: operations['delete_my_data_api_v1_devices_me_delete'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/devices': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Register
+     * @description Stretch: turn weather alerts on (push token, rounded location, timezone) or off.
+     */
+    post: operations['register_api_v1_devices_post'];
+    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -233,6 +256,22 @@ export interface components {
       /** Ending */
       ending?: string | null;
     };
+    /**
+     * DeviceIn
+     * @description Turn weather alerts on (token, rounded location and timezone required) or off.
+     */
+    DeviceIn: {
+      /** Notify */
+      notify: boolean;
+      /** Expo Push Token */
+      expo_push_token?: string | null;
+      /** Lat */
+      lat?: number | null;
+      /** Lon */
+      lon?: number | null;
+      /** Timezone */
+      timezone?: string | null;
+    };
     /** EndingCount */
     EndingCount: {
       /** Key */
@@ -250,6 +289,15 @@ export interface components {
       name: string;
       /** Found At */
       found_at: string | null;
+    };
+    /** Features */
+    Features: {
+      /** Stats */
+      stats: boolean;
+      /** Narrator */
+      narrator: boolean;
+      /** Notifications */
+      notifications: boolean;
     };
     /** HTTPValidationError */
     HTTPValidationError: {
@@ -270,6 +318,7 @@ export interface components {
       weather_states: (
         'clear' | 'cloudy' | 'rain' | 'snow' | 'thunderstorm' | 'wind' | 'fog' | 'extreme_heat'
       )[];
+      features: components['schemas']['Features'];
     };
     /** Place */
     Place: {
@@ -565,7 +614,9 @@ export interface operations {
   };
   get_run_api_v1_runs__run_id__get: {
     parameters: {
-      query?: never;
+      query?: {
+        narrate?: boolean;
+      };
       header?: {
         'x-device-id'?: string | null;
       };
@@ -727,6 +778,39 @@ export interface operations {
       cookie?: never;
     };
     requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  register_api_v1_devices_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        'x-device-id'?: string | null;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['DeviceIn'];
+      };
+    };
     responses: {
       /** @description Successful Response */
       204: {
