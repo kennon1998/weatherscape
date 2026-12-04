@@ -11,7 +11,7 @@ dependencies = [
     "sqlmodel==0.0.50",
     "alembic==1.20.1",
     "psycopg[binary]==3.3.9",
-    "httpx==0.28.1",
+    "httpx==0.29.0",
     "pydantic-settings==2.16.3",
     "anthropic==2.12.0",
     "apscheduler==3.11.3",
