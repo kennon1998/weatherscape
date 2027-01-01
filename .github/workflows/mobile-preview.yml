@@ -22,7 +22,7 @@ jobs:
           node-version: 26
           cache: npm
           cache-dependency-path: mobile/package-lock.json
-      - uses: expo/expo-github-action@9.0.2
+      - uses: expo/expo-github-action@9.0.3
         with:
           eas-version: 27.11.0
           token: ${{ secrets.EXPO_TOKEN }}
